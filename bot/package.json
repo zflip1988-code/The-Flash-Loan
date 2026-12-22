@@ -1,27 +1,27 @@
 {
-  "name": "flashloan-arbitrage-bot",
-  "version": "1.0.0",
-  "description": "Polygon flash loan arbitrage bot",
-  "main": "arbitrage-bot.js",
+  "name": "flashswap-arbitrage-bot",
+  "version": "2.0.0",
+  "description": "UniswapV2 / PancakeSwap / QuickSwap flash-swap arbitrage bot modeled on Haehnchen/uniswap-arbitrage-flash-swap",
+  "main": "watcher.js",
   "scripts": {
-    "start": "node arbitrage-bot.js",
-    "dev": "nodemon arbitrage-bot.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node watcher.js",
+    "dry-run": "DRY_RUN=true node watcher.js",
+    "test": "node --test test/*.test.js"
   },
   "keywords": [
     "defi",
+    "flash-swap",
     "arbitrage",
-    "flash-loan",
-    "polygon",
-    "matic"
+    "uniswap",
+    "pancakeswap",
+    "quickswap",
+    "bsc",
+    "polygon"
   ],
-  "author": "DeFi Developer",
+  "author": "The-Flash-Loan",
   "license": "MIT",
   "dependencies": {
-    "ethers": "^5.7.0",
-    "dotenv": "^16.0.3"
-  },
-  "devDependencies": {
-    "nodemon": "^2.0.20"
+    "dotenv": "^16.4.7",
+    "ethers": "^6.13.4"
   }
 }
