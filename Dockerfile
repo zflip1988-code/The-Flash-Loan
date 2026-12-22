@@ -1,21 +1,12 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# Stage 1: Build
+# Stage 1: Install bot production dependencies
 # ─────────────────────────────────────────────────────────────────────────────
 FROM node:20-alpine AS builder
 
-WORKDIR /app
+WORKDIR /app/bot
 
-# Install root deps (hardhat / test tooling — needed for artifacts)
-COPY package*.json ./
-RUN npm ci --ignore-scripts
-
-# Install bot deps
-COPY bot/package*.json ./bot/
-RUN cd bot && npm install --ignore-scripts
-
-# Copy source and compile
-COPY bot/ ./bot/
-RUN cd bot && npx tsc
+COPY bot/package*.json ./
+RUN npm install --omit=dev --ignore-scripts
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Stage 2: Runtime
@@ -27,10 +18,12 @@ RUN addgroup -S botuser && adduser -S botuser -G botuser
 
 WORKDIR /app
 
-# Copy compiled output and production deps only
-COPY --from=builder /app/bot/dist       ./bot/dist
+# Copy bot source, ABI, and production dependencies
 COPY --from=builder /app/bot/node_modules ./bot/node_modules
-COPY bot/package.json                   ./bot/package.json
+COPY bot/package.json                     ./bot/package.json
+COPY bot/watcher.js                       ./bot/watcher.js
+COPY bot/src                              ./bot/src
+COPY bot/abis                             ./bot/abis
 
 # Logs directory (writable by botuser)
 RUN mkdir -p /app/logs && chown botuser:botuser /app/logs
@@ -43,4 +36,4 @@ HEALTHCHECK --interval=60s --timeout=10s --start-period=15s --retries=3 \
 
 WORKDIR /app/bot
 
-CMD ["node", "dist/index.js"]
+CMD ["node", "watcher.js"]

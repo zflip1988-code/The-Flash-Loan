@@ -3,20 +3,23 @@
   dockerfilePath   = "Dockerfile"
 
 [deploy]
-  # Restart automatically on crash — keeps the scanner alive 24/7
+  # Restart automatically on crash — keeps the watcher alive 24/7
   restartPolicyType            = "ON_FAILURE"
   restartPolicyMaxRetries      = 10
 
-  # Give the process time to initialize RPC connections on first boot
+  # Give the process time to initialize WSS/RPC connections on first boot
   healthcheckPath              = ""
-  startCommand                 = "node dist/index.js"
+  startCommand                 = "node watcher.js"
 
-  # Railway will inject env vars — no .env file needed on the server
-  # Set these in Railway dashboard → Variables tab:
-  #   POLYGON_RPC_URL          (required)
-  #   POLYGON_WS_URL           (optional — enables WebSocket block subscription)
-  #   PRIVATE_KEY              (optional — only for live execution)
-  #   FLASH_LOAN_ADDRESS       (optional — only for live execution)
-  #   PRICE_ORACLE_ADDRESS     (optional — only for live execution)
-  #   DRY_RUN                  set to "true" for scan-only mode
-  #   LOG_LEVEL                "info" or "debug"
+  # Railway injects env vars — set these in Railway dashboard → Variables tab:
+  #   NETWORK                  "bsc" or "polygon" (default: bsc, or auto-inferred)
+  #   WSS_BLOCKS               comma-separated wss://, .ipc, or https:// endpoints
+  #   TX_PROVIDERS             optional comma-separated broadcast endpoints (defaults to WSS_BLOCKS)
+  #   CONTRACT                 deployed Flashswap.sol address
+  #   PRIVATE_KEY              wallet private key (optional when DRY_RUN=true)
+  #   DRY_RUN                  "true" for scan-only mode, "false" for live execution
+  #   MIN_PROFIT_USD           minimum net USD profit after gas (default: 0.6)
+  #   STATIC_GAS_LIMIT         optional static gas limit (e.g. 400000) to skip estimateGas latency
+  #   GAS_PRICE_MULTIPLIER     gas price boost multiplier (default: 1.2212)
+  #   BLOCK_DEADLINE_OFFSET    max block offset passed to start() (default: 2)
+  #   MAX_EXECUTION_WINDOW_MS  max ms after block receipt to submit tx (default: 1500)
